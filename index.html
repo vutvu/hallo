@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRCM-Concrete Interface Bond Performance Prediction</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #647382; /* 页面深灰蓝背景 */
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .header-section {
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .header-section h1 {
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .header-section p {
+            font-size: 13px;
+            color: #c9d1d9;
+        }
+
+        .gui-card {
+            background-color: #eef1f4; /* 卡片主背景色 */
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .card-header {
+            background-color: #c1d6e8; /* 顶部标题栏浅蓝色 */
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a3b5c;
+            border-bottom: 1px solid #aebfd1;
+        }
+
+        .card-body {
+            padding: 25px 30px;
+            position: relative;
+        }
+
+        .top-info {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 50px;
+            row-gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dce1e6;
+            padding-bottom: 8px;
+        }
+
+        .input-label-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-label {
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .range-label {
+            font-size: 11px;
+            color: #8896a6;
+        }
+
+        input[type="text"] {
+            width: 130px;
+            padding: 6px 10px;
+            border: 1px solid #c1d6e8;
+            border-radius: 4px;
+            background-color: #fafbfc;
+            outline: none;
+            transition: border-color 0.2s;
+            text-align: right;
+        }
+
+        input[type="text"]:focus {
+            border-color: #4a999a;
+        }
+
+        .actions-area {
+            margin-top: 40px;
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+        }
+
+        button {
+            padding: 10px 35px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .btn-clear {
+            background-color: #de6f73; /* 红色按钮 */
+        }
+
+        .btn-predict {
+            background-color: #43999a; /* 蓝绿色按钮 */
+        }
+
+        .result-container {
+            margin-top: 30px;
+            font-size: 16px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-value {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 1px solid #2c3e50;
+            margin: 0 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #1a3b5c;
+        }
+
+        /* 模拟右下角的背景图标水印 */
+        .watermark-icons {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            opacity: 0.05;
+            font-size: 40px;
+            display: flex;
+            gap: 15px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <h1>FRCM-Concrete Interface Bond Performance Prediction</h1>
+        <p>Stacking model [CatBoost + XGBoost + LightGBM + MLP] • Standardized inputs • Instant validation</p>
+    </div>
+
+    <div class="gui-card">
+        <div class="card-header">
+            <span>Input Parameters:</span>
+            <span>INPUT PARAMETERS</span>
+        </div>
+
+        <div class="card-body">
+            <div class="top-info">
+                <span>Inorganic layer type: FRCM(ordinary mortar/ECC)</span>
+                <span>Shear test mode: single</span>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Width of concrete, <b>b<sub>c</sub></b> (mm)</span>
+                        <span class="range-label">Valid range: [90, 160]</span>
+                    </div>
+                    <input type="text" id="bc">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Elastic modulus, <b>E<sub>f</sub></b> (GPa)</span>
+                        <span class="range-label">Valid range: [15, 290]</span>
+                    </div>
+                    <input type="text" id="Ef">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Inorganic compressive, <b>f'<sub>c</sub></b> (MPa)</span>
+                        <span class="range-label">Valid range: [10, 60]</span>
+                    </div>
+                    <input type="text" id="fc_prime">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Matrix compressive strength, <b>f<sub>c</sub></b> (MPa)</span>
+                        <span class="range-label">Valid range: [10, 80]</span>
+                    </div>
+                    <input type="text" id="fc">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Thickness of Matrix, <b>t<sub>f</sub></b> (mm)</span>
+                        <span class="range-label">Valid range: [0, 120]</span>
+                    </div>
+                    <input type="text" id="tf">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Matrix tensile strength, <b>f<sub>t</sub></b> (MPa)</span>
+                        <span class="range-label">Valid range: [0, 8]</span>
+                    </div>
+                    <input type="text" id="ft">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Bonding width, <b>b<sub>f</sub></b> (mm)</span>
+                        <span class="range-label">Valid range: [30, 160]</span>
+                    </div>
+                    <input type="text" id="bf">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Inorganic ultimate strain, <b>&epsilon;<sub>tu</sub></b> (&permil;)</span>
+                        <span class="range-label">Valid range: [0, 0.75]</span>
+                    </div>
+                    <input type="text" id="etu">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Bonding length, <b>L<sub>f</sub></b> (mm)</span>
+                        <span class="range-label">Valid range: [40, 710]</span>
+                    </div>
+                    <input type="text" id="Lf">
+                </div>
+
+                <div class="input-group">
+                    <div class="input-label-area">
+                        <span class="main-label">Fiber area, <b>A<sub>f</sub></b> (mm<sup>2</sup>)</span>
+                        <span class="range-label">Valid range: [0, 150]</span>
+                    </div>
+                    <input type="text" id="Af">
+                </div>
+
+                <div class="input-group" style="border-bottom: none;">
+                    <div class="input-label-area">
+                        <span class="main-label">Fiber tensile strength, <b>f<sub>f</sub></b> (MPa)</span>
+                        <span class="range-label">Valid range: [280, 5900]</span>
+                    </div>
+                    <input type="text" id="ff">
+                </div>
+            </div>
+
+            <div class="actions-area">
+                <button class="btn-clear" onclick="clearForm()">Clear</button>
+                <button class="btn-predict" onclick="predictValue()">Predict</button>
+            </div>
+
+            <div class="result-container">
+                Prediction ultimate bearing capacity <b>P<sub>u</sub></b> : 
+                <span class="result-value" id="result-display"></span> kN
+            </div>
+
+            <div class="watermark-icons">
+                ⚙️ 🧠 📊
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 清除按钮功能：清空所有输入框和预测结果
+    function clearForm() {
+        const inputs = document.querySelectorAll('input[type="text"]');
+        inputs.forEach(input => {
+            input.value = '';
+        });
+        document.getElementById('result-display').innerText = '';
+    }
+
+    // 模拟预测按钮点击事件
+    function predict() {
+        // 在这里可以接入后台 API 或进行前端的计算
+        document.getElementById('result-val').innerText = '...'; 
+        setTimeout(() => {
+            // 填入一个模拟测试值
+            document.getElementById('result-val').innerText = '45.2'; 
+        }, 500);
+    }
+</script>
+
+</body>
+</html>
